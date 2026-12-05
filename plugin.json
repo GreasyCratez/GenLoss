@@ -1,0 +1,26 @@
+{
+  "name": "GenLoss",
+  "manufacturer": "GreasyCratez",
+  "version": "0.2.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "NtGn",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "GenLoss",
+  "knobs": [
+    { "parameter": 0, "label": "Wow" },
+    { "parameter": 5, "label": "Saturate" },
+    { "parameter": 4, "label": "Volume" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 1, "label": "Flutter" },
+    { "parameter": 9, "label": "Failure" },
+    { "parameter": 8, "label": "Model" }
+  ],
+  "file32": "VST/genloss-arm32.so",
+  "file64": "VST/genloss-arm64.so",
+  "description": "Tape machine in a box: wow, flutter, magnetic saturation, twelve tape-model EQs and failures (drops, snags, crinkles), hiss and hum, tape stop, in the style of the Generation Loss MKII with its Classic mode pedal. Every control sits on the pedal's own MIDI CC values.",
+  "license": "MIT"
+}

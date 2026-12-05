@@ -1,0 +1,122 @@
+# GenLoss
+
+GenLoss is a stereo tape-machine effect for standalone Akai MPCs. It adds wow, flutter, tape saturation, the tone of
+twelve tape machines, tape failures, hiss and hum. It is a Generation Loss MKII-style pedal effect.
+
+![GenLoss PEDAL page](docs/screenshots/genloss.png)
+
+Not affiliated with or endorsed by the makers of the original hardware.
+
+## Requirements
+
+- MPC OS 3.10.1 or later.
+- On the MPC, open **Preferences > Enhancements (Beta)**. Turn on **Enable Enhancements** and
+  **External Plugin Support**. Then restart the MPC.
+
+## Install
+
+**With the OpenMPC Plugin Manager.** The [OpenMPC catalog](https://open-mpc.github.io/) lists GenLoss with the id
+`genloss`.
+
+1. Install the Plugin Manager on the MPC. Follow [Install the Plugin Manager](https://open-mpc.github.io/install.html).
+2. Open the Plugin Manager and select GenLoss.
+3. Push **Apply**. The MPC restarts once.
+
+**By hand.**
+
+1. Download `GenLoss-<version>-mpc-sdk.zip` from the [Releases](../../releases) page.
+2. Unzip it.
+3. Copy the folder `GreasyCratez - VST - GenLoss` into a folder named `VST2 Plugins` at the root of an MPC drive.
+4. Restart the MPC.
+
+To use it, add an insert effect: **External VST Plugins > GreasyCratez > GenLoss**.
+
+## MPC Sample (Knob FX)
+
+GenLoss runs on the MPC Sample as Knob FX.
+
+1. Use MPC Sample firmware 1.4.0 or later.
+2. Open **MIDI Config > Dev Enhancements (Beta)** and turn on **Custom Plug-In Support**.
+3. Copy the plugin folder to the microSD card in SD Card Access mode.
+
+| Knob | Normal | SHIFT |
+|---|---|---|
+| 1 | Wow | Flutter |
+| 2 | Saturate | Failure |
+| 3 | Volume | Model |
+
+## Pages and Q-Links
+
+The PEDAL and HIDDEN pages use Q-Link columns. Each column is one bank, read from top to bottom. The DIPS, MIDI and
+BENT pages use Q-Link rows, read from left to right.
+
+**PEDAL**: the pedal face. The hidden panel is on the right of the same screen.
+
+| Bank 1 | Bank 2 | Bank 3 |
+|---|---|---|
+| Wow | Volume | Model |
+| Flutter | Saturate | Failure |
+| Aux Mode | Dry | Noise |
+| Aux | Preset | Bypass |
+
+**HIDDEN**: the same screen. The Q-Links control the hidden panel.
+
+| Bank 1 | Bank 2 | Bank 3 |
+|---|---|---|
+| Aux Onset | Ramp Speed | Bypass Type |
+| Hiss Level | Mech Noise | Crinkle |
+| Ramping | Input Gain | Exp Active |
+| - | Expression | - |
+
+**DIPS**: the 16 dip switches.
+
+| Row | Q-Links |
+|---|---|
+| 1 | Ramp Wow, Ramp Flutter, Ramp Sat Gen, Ramp Fail HP |
+| 2 | Ramp Model LP, Bounce, Random, Sweep |
+| 3 | Polarity, Classic, Miso, Spread |
+| 4 | Dry Type, Drop Byp, Snag Byp, Hum Byp |
+
+**MIDI**: expression, ramp speed, MIDI channel, ramping, preset save and the CC chart.
+
+| Row | Q-Links |
+|---|---|
+| 1 | Expression, Ramp Speed, MIDI Ch, Ramping |
+
+**BENT**: circuit bends on the tape transport. All bends are off while Bend is down.
+
+| Row | Q-Links |
+|---|---|
+| 1 | Capstan, Pinch, Azimuth, Demag |
+| 2 | Whack, Head Sw, Batt, Bend |
+
+The full manual is [docs/MANUAL.md](docs/MANUAL.md). The MIDI CC map is [docs/CC-MAP.md](docs/CC-MAP.md).
+
+| | |
+|---|---|
+| ![HIDDEN](docs/skin-preview/GenLoss%20-%20HIDDEN.png) | ![DIPS](docs/skin-preview/GenLoss%20-%20DIPS.png) |
+| ![MIDI](docs/skin-preview/GenLoss%20-%20MIDI.png) | ![BENT](docs/skin-preview/GenLoss%20-%20BENT.png) |
+
+## Tested on
+
+From [tested.json](tested.json):
+
+| Version | Device | MPC OS | Date |
+|---|---|---|---|
+| 0.2.1 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
+
+Not tested on a 64-bit MPC or on the MPC Sample.
+
+## Build from source
+
+Put this repo in `plugins/GenLoss` of Akai's MPC Plugin SDK, or set `MPC_SDK` to the SDK folder. Then run
+`python tools/build_all.py` with a Python that has Pillow. Release steps: [docs/RELEASING.md](docs/RELEASING.md).
+
+## Licence
+
+MIT ([LICENSE](LICENSE)). All DSP is original. Fonts: Barlow Semi Condensed and Sedgwick Ave, SIL Open Font License
+([tools/fonts/](tools/fonts/)). Built with Akai's MPC Plugin SDK. Generation Loss is a trademark of its owner.
+
+## Changes
+
+- **0.2.1** First release.
