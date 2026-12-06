@@ -112,6 +112,13 @@ Not tested on a 64-bit MPC or on the MPC Sample.
 Put this repo in `plugins/GenLoss` of Akai's MPC Plugin SDK, or set `MPC_SDK` to the SDK folder. Then run
 `python tools/build_all.py` with a Python that has Pillow. Release steps: [docs/RELEASING.md](docs/RELEASING.md).
 
+## Contact
+
+Found a bug? Open an issue here with the plugin version, your MPC model and MPC OS version.
+Anything else: [support@greasy.wtf](mailto:support@greasy.wtf). Announcements:
+[X @GreasyCratez](https://x.com/GreasyCratez) and [Instagram @greasy.wtf](https://instagram.com/greasy.wtf).
+All GreasyCratez plugins: [greasy.wtf/?Cratez](https://greasy.wtf/?Cratez).
+
 ## Licence
 
 MIT ([LICENSE](LICENSE)). All DSP is original. Fonts: Barlow Semi Condensed and Sedgwick Ave, SIL Open Font License
