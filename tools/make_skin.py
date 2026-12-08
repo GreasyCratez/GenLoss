@@ -1109,6 +1109,7 @@ def main():
     ap.add_argument("params")
     ap.add_argument("out")
     ap.add_argument("--preview")
+    ap.add_argument("--screenshot", help="catalog screenshot: the PEDAL page with no Q-Link outline, 1280 x 640")
     ap.add_argument("--marker-font", default="sedgwick", help="sedgwick (ships) or a path to a font for mock-ups only")
     a = ap.parse_args()
     if a.marker_font != "sedgwick":
@@ -1198,6 +1199,20 @@ def main():
             render_preview(bg, wg, assets, qr).convert("RGB").save(os.path.join(a.preview, "GenLoss - %s.png" % name))
         bent_board.page_with_widgets(bg_bent, bent_spec.SPEC, assets, bent_spec.DEMO).convert("RGB").save(
             os.path.join(a.preview, "GenLoss - BENT.png"))
+    if a.screenshot:
+        # The 1280 x 628 page centred on 1280 x 640; the bands repeat the page's own edge rows (no new colour).
+        page = render_preview(bg_pedal, face_widgets(), assets).convert("RGB")
+        shot = Image.new("RGB", (1280, 640))
+        top = (shot.height - page.height) // 2
+        bottom = shot.height - page.height - top
+        shot.paste(page, ((shot.width - page.width) // 2, top))
+        if top:
+            shot.paste(page.crop((0, 0, page.width, 1)).resize((page.width, top)), (0, 0))
+        if bottom:
+            shot.paste(page.crop((0, page.height - 1, page.width, page.height)).resize((page.width, bottom)),
+                       (0, top + page.height))
+        os.makedirs(os.path.dirname(os.path.abspath(a.screenshot)), exist_ok=True)
+        shot.save(a.screenshot, optimize=True)
     total = sum(os.path.getsize(os.path.join(a.out, n)) for n in os.listdir(a.out))
     print("make_skin: %d files, %.1f KB" % (len(os.listdir(a.out)), total / 1024))
 
