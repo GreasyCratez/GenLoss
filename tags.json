@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "genloss",
+  "kind": "effect",
+  "style": "lofi-tape",
+  "family": "Lo-fi",
+  "tags": ["tape", "lo-fi", "saturation", "vintage", "pedal-style"],
+  "clap": ["audio-effect", "distortion", "stereo"],
+  "vst3": "Fx|Modulation|Distortion"
+}

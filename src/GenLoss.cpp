@@ -97,6 +97,10 @@ public:
         knob("b_headsw", "Head Sw", 0);     // VCR head switching: 59.94 Hz buzz, tracking bursts, micro drop-outs
         tri("b_batt", "Batt", { "9V", "6V", "3V" }, 0);   // starved motor: sag on loud hits, stalls at 3V
         addParam(boolParam("b_bend", "Bend", false));     // the master toggle: down = stock
+        // 0.3.0 (appended): NOISE GATE on the HIDDEN tab. On (default): hiss, hum / VCR and crinkle only play while
+        // audio comes in (-60 dBFS, 0.3 s hold, ~0.5 s fade), so a stopped MPC is silent. Off: always-on, like the pedal.
+        // A setting of the machine, not of a preset slot (see inPreset).
+        addParam(boolParam("noisegate", "Noise Gate", true));
         if (numParams() != kNumParams) mpc::log("GenLoss: parameter count mismatch");
 
         addPrograms();
@@ -135,6 +139,7 @@ public:
         s.classic = effBool(kDipClassic); s.miso = effBool(kDipMiso); s.spread = effBool(kDipSpread);
         s.dryType = effBool(kDipDryType); s.dropByp = effBool(kDipDropByp); s.snagByp = effBool(kDipSnagByp);
         s.humByp = effBool(kDipHumByp);
+        s.noiseGate = effBool(kNoiseGate);
         s.bend = effBool(kBend);
         s.bCapstan = eff(kBCapstan); s.bPinch = eff(kBPinch); s.bAzimuth = eff(kBAzimuth); s.bDemag = eff(kBDemag);
         s.bWhack = eff(kBWhack); s.bHeadSw = eff(kBHeadSw); s.bBatt = effInt(kBBatt);
@@ -330,7 +335,7 @@ private:
     // the toggle itself, the save buttons or the MIDI channel.
     static bool inPreset(int i)
     {
-        return i != kAux && i != kEngage && i != kPreset && i != kMidiCh && i != kSaveL && i != kSaveR;
+        return i != kAux && i != kEngage && i != kPreset && i != kMidiCh && i != kSaveL && i != kSaveR && i != kNoiseGate;
     }
 
     // ----- effective values: the parameters, except where a recalled preset slot still holds them -------------

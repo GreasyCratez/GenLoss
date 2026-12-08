@@ -29,6 +29,8 @@ enum P
     kRamping, kExpression, kExpActive, kMidiCh, kSaveL, kSaveR,
     // --- BENT page (0.2.0, appended): circuit bends on the transport, all inert while Bend is down --------------------
     kBCapstan, kBPinch, kBAzimuth, kBDemag, kBWhack, kBHeadSw, kBBatt, kBend,
+    // --- 0.3.0, appended: HIDDEN tab, right column under the NOISE toggle --------------------------------------------
+    kNoiseGate,                                // hiss / hum / crinkle follow the input (on) or run always (off)
     kNumParams
 };
 
@@ -44,6 +46,7 @@ constexpr int kCC[kNumParams] = {
     71, 72, 73, 74, 75, 76, 77, 78,
     52, 100, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1,
+    -1,
 };
 
 // Three-way toggles send 1 / 2 / 3 (left / centre / right) on the pedal (MIDI manual).

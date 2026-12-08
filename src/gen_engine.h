@@ -13,6 +13,8 @@
 //      -> flutter amplitude wobble -> + hiss, + crinkle/pop sound -> x drops x crumble (FAILURE)
 //      -> tape model EQ (MODEL; AUX FILTER crossfades it out) -> + mechanical noise (hum / VCR) -> x VOLUME
 //      -> + DRY (clean, or through saturation + model + drops with DRY TYPE)
+//   NOISE GATE (0.3.0): hiss, hum / VCR and the crinkle sound are scaled by a gate that follows the input (-60 dBFS,
+//   0.3 s hold, then a ~0.5 s fade), so a stopped MPC hears silence. Off = always-on noise, like the pedal.
 //
 // The read head sits at least 3 samples behind the write head, and only as far back as the modulation needs:
 // with WOW and FLUTTER down there is no other latency (the pedal is "extremely low latency" too).
@@ -225,6 +227,9 @@ struct Settings
     int inputGain = 0;
     bool dspBypass = false;
     bool classic = false, miso = false, spread = false, dryType = false, dropByp = false, snagByp = false, humByp = false;
+    // NOISE GATE (0.3.0, plugin-only): hiss, hum / VCR and the crinkle sound follow the input, so the machine is silent
+    // when nothing is playing. Off here = the stock machine (always-on noise); the plugin's parameter defaults to on.
+    bool noiseGate = false;
     // BENT page (0.2.0): all of it is ignored while bend is false (the stock machine).
     bool bend = false;
     float bCapstan = 64.0f;                                               // 0..127, 64 = stock speed
@@ -366,6 +371,9 @@ public:
         xfInc_ = 1.0f / (0.025f * fs_);
         humRot_[0] = std::cos(2.0f * kPi * 60.0f / fs_); humRot_[1] = std::sin(2.0f * kPi * 60.0f / fs_);
         lowLp_[0].setHz(120.0f, fs_); lowLp_[1].setHz(120.0f, fs_);
+        gateHoldN_ = (int)(kGateHoldSec * fs_);
+        gateAtt_ = 1.0f - std::exp(-1.0f / (kGateAttSec * fs_));
+        gateRel_ = 1.0f - std::exp(-1.0f / (kGateRelSec * fs_));
         reset();
     }
 
@@ -386,6 +394,7 @@ public:
         holdPh_ = 1.0f; held_[0] = held_[1] = 0.0f;
         humPh_ = vcrPh_ = whinePh_ = 0.0f; buzz_ = 0.0f; rumble_.z = 0.0f;
         hissLp_[0].z = hissLp_[1].z = 0.0f;
+        gateHold_ = 0; gateGain_ = s_.noiseGate ? 0.0f : 1.0f;
         eqInit_ = false;
         bendReset();
     }
@@ -397,6 +406,7 @@ public:
     float speed() const { return speed_; }
     bool frozen() const { return frozen_; }
     double tapeDelaySamples() const { return tapeD_; }
+    float gateGain() const { return gateGain_; }   // NOISE GATE: 0 closed .. 1 open (tests)
     float bendSpeed() const { return sp_; }
 
     // In-place safe (out may alias in).
@@ -533,6 +543,16 @@ private:
             }
             bypassed_ = false;
 
+            // NOISE GATE: the noise floor opens on any input above -60 dBFS (or a freeze playing), holds 0.3 s after
+            // the input stops, then fades out over about half a second. Gate off: always open (the stock machine).
+            if (!s.noiseGate || std::fabs(xl) > kGateThr || std::fabs(xr) > kGateThr || frozen_) gateHold_ = gateHoldN_;
+            else if (gateHold_ > 0) --gateHold_;
+            {
+                const float tgt = gateHold_ > 0 ? 1.0f : 0.0f;
+                gateGain_ += (tgt - gateGain_) * (gateHold_ > 0 ? gateAtt_ : gateRel_);
+                if (std::fabs(tgt - gateGain_) < 1e-5f) gateGain_ = tgt;   // land exactly: open = the stock machine
+            }
+
             // AUX envelopes
             envFilter_ = filterOn ? std::min(1.0f, envFilter_ + auxInc_) : std::max(0.0f, envFilter_ - auxInc_);
             envFail_ = failOn ? std::min(1.0f, envFail_ + auxInc_) : std::max(0.0f, envFail_ - auxInc_);
@@ -634,10 +654,11 @@ private:
             if (hissAmp_ > 0.0f)
             {
                 const float nl = rng_.next(), nr = rng_.next();
-                yl += hissAmp_ * (nl + 0.6f * hissLp_[0].run(nl));
-                yr += hissAmp_ * (nr + 0.6f * hissLp_[1].run(nr));
+                const float ha = hissAmp_ * gateGain_;
+                yl += ha * (nl + 0.6f * hissLp_[0].run(nl));
+                yr += ha * (nr + 0.6f * hissLp_[1].run(nr));
             }
-            yl += f0.sound; yr += f1.sound;
+            yl += gateGain_ * f0.sound; yr += gateGain_ * f1.sound;
             yl *= f0.gain; yr *= f1.gain;
 
             // tape model (AUX FILTER bypasses it)
@@ -646,7 +667,7 @@ private:
             er += (yr - er) * envFilter_;
 
             // mechanical noise: hum (clockwise) or VCR transport (counter-clockwise), from the machine, not the tape
-            const float mech = mechNoise(mw);
+            const float mech = gateGain_ * mechNoise(mw);
             el += mech; er += mech;
             if (s.bend) bendPost(el, er);   // BENT: VCR head-switching buzz and tracking noise
 
@@ -1000,6 +1021,10 @@ private:
     int frzLen_ = 14400;
     float holdPh_ = 1.0f, held_[2] = { 0.0f, 0.0f }, genBase_ = 127.0f;
     float hissAmp_ = 0.0f, humAmp_ = 0.0f, vcrAmp_ = 0.0f, crinkleLvl_ = 0.0f;
+    static constexpr float kGateThr = 0.001f;   // -60 dBFS
+    static constexpr float kGateHoldSec = 0.3f, kGateAttSec = 0.003f, kGateRelSec = 0.07f;
+    int gateHold_ = 0, gateHoldN_ = 14400;
+    float gateGain_ = 1.0f, gateAtt_ = 0.007f, gateRel_ = 0.00014f;
     float humPh_ = 0.0f, vcrPh_ = 0.0f, whinePh_ = 0.0f, buzz_ = 0.0f;
     float volume_ = 1.0f, dryGain_ = 0.0f;
 };

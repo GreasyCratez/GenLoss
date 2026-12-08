@@ -12,7 +12,7 @@ Not affiliated with or endorsed by the makers of the original hardware.
 2. Saturate adds magnetic saturation.
 3. The signal goes onto the tape. Wow, Flutter and the failures move the read head.
 4. Model sets the tone of the playback machine.
-5. Noise adds hiss and mechanical noise.
+5. Noise adds hiss and mechanical noise. With Noise Gate on, the noise plays only while audio comes in.
 6. Volume sets the wet level. Dry adds the clean input.
 
 ## PEDAL page
@@ -57,6 +57,7 @@ slots save with the project.
 | Expression | 0 to 127 | The expression pedal value. Active only with Exp Active on. |
 | Bypass Type | True, DSP | True: the bypass switches in 2 ms. DSP: the bypass fades in 40 ms. |
 | Crinkle | 0 to 127 | Sets the level of the crinkle and pop sound. |
+| Noise Gate | Off, On (default On) | On: hiss, hum, VCR noise and the crinkle sound play only while the input is above -60 dBFS. They stop 0.3 s after the input stops and fade out in about 0.5 s. Off: the noise plays all the time, like the pedal. Not saved in the L and R preset slots. |
 | Exp Active | Off, On | Expression moves the knobs that the dips select. With no dip on, it is a volume pedal. |
 
 ## DIPS page
@@ -182,7 +183,9 @@ as the stock effect.
 
 ## Limits
 
-- With Noise at Mild (the default), GenLoss outputs hiss when the input is silent. Set Noise to None for silence.
+- With Noise Gate off, GenLoss outputs hiss when the input is silent. Turn Noise Gate on (the default), or set Noise to
+  None, for silence.
+- The Noise Gate listens to the input only. A very quiet tail under -60 dBFS plays without hiss.
 - Volume stays Volume while ramping. Ramp Speed is a separate control.
 - AUX latches. It has no hold-for-momentary mode.
 - The MPC has no expression input. Expression is a parameter, active only with Exp Active on.

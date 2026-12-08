@@ -291,6 +291,40 @@ int main()
         s.humByp = false; s.mechNoise = 0;
         CHECK(lvl(s) > -60.0f, "no VCR noise");
     }
+    // --- NOISE GATE (0.3.0): silent with no input, noise back with input, gone again ~1 s after it stops ---
+    {
+        Settings s = clean(); s.noise = 2; s.mechNoise = 127; s.failure = 100; s.crinkle = 127;
+        const float ref = [&] { Run r(s); r.feed(48000, [](int) { return 0.0f; }, s); return r.rms(24000, 48000); }();
+        s.noiseGate = true;
+        Run g(s);
+        g.feed(48000, [](int) { return 0.0f; }, s);
+        CHECK(g.rms(0, 48000) < 1e-7f, "gate on: noise in silence (%.2e)", g.rms(0, 48000));
+        // 1 s of a quiet sine, then 2 s of silence: the hiss rides on the sine, then fades out
+        Settings q = clean(); q.noise = 2; q.noiseGate = true;
+        Settings q0 = q; q0.noiseGate = false;
+        auto burst = [](int i) { return i < 48000 ? 0.01f * std::sin(2.0f * kPi * 440.0f * (float)i / FS) : 0.0f; };
+        Run on(q), off(q0);
+        on.feed(144000, burst, q); off.feed(144000, burst, q0);
+        // while audio plays the gate sits at exactly 1. The outputs still differ by float rounding: the first 3 ms (gate
+        // opening) leave the model EQ's 10 Hz high-pass on another rounding path, about -90 dB. Allow -80 dB.
+        float d = 0; for (int i = 24000; i < 44000; ++i) d = std::max(d, std::fabs(on.L[i] - off.L[i]));
+        {
+            Engine e; e.set(q); e.prepare(FS);
+            float a[32], b[32], mn = 2.0f;
+            for (int i = 0; i < 48000; i += 32)
+            {
+                for (int k = 0; k < 32; ++k) a[k] = b[k] = burst(i + k);
+                e.set(q); e.process(a, b, a, b, 32);
+                if (i > 4800) mn = std::min(mn, e.gateGain());
+            }
+            CHECK(mn == 1.0f, "gate dips while audio plays (min %.6f)", mn);
+        }
+        CHECK(d < 1e-4f, "gate changes the sound while audio plays (max diff %.2e)", d);
+        // hold 0.3 s + fade: by 1 s after the input stops the noise is below -100 dBFS
+        CHECK(on.rms(96000, 144000) < 1e-5f, "gate never closes after the input stops (%.2e)", on.rms(96000, 144000));
+        CHECK(off.rms(96000, 144000) > 1e-3f && ref > 1e-3f, "gate off is not the always-on machine");
+        CHECK(on.finite() && g.finite(), "gate output not finite");
+    }
     // --- saturation: more drive, more harmonics; level roughly kept ---
     {
         Settings s = clean(); s.saturate = 127; s.inputGain = 2;

@@ -10,7 +10,8 @@ Five tabs (function keys):
           footswitch), centre (VOLUME, SATURATE, DRY toggle, preset toggle), right (MODEL, FAILURE, NOISE toggle,
           BYPASS footswitch). Each strip is one Q-Link bank (a column of four).
           To its right the HIDDEN OPTIONS panel, each option where it lives on the pedal.
-  HIDDEN  the same screen; the Q-Links now drive the three hidden columns (one bank each).
+  HIDDEN  the same screen; the Q-Links now drive the three hidden columns (one bank each). 0.3.0: NOISE GATE, a
+          two-way bat toggle under the NOISE toggle (right column), completes that column's bank of four.
   DIPS    the two red dip switch banks (CONTROL, CUSTOMIZE), laid out like the pedal's top edge: touch switches,
           and four Q-Link banks of four adjacent switches.
   MIDI    expression, ramp speed, MIDI channel (one Q-Link row), ramping, expression source, preset save, CC chart.
@@ -50,14 +51,15 @@ PARAMS = ["Wow", "Flutter", "Aux Mode", "Aux", "Volume", "Saturate", "Dry", "Pre
           "Ramp Wow", "Ramp Flutter", "Ramp Sat Gen", "Ramp Fail HP", "Ramp Model LP", "Bounce", "Random", "Sweep",
           "Polarity", "Classic", "Miso", "Spread", "Dry Type", "Drop Byp", "Snag Byp", "Hum Byp",
           "Ramping", "Expression", "Exp Active", "MIDI Ch", "Save Left", "Save Right",
-          "Capstan", "Pinch", "Azimuth", "Demag", "Whack", "Head Sw", "Batt", "Bend"]
+          "Capstan", "Pinch", "Azimuth", "Demag", "Whack", "Head Sw", "Batt", "Bend",
+          "Noise Gate"]
 P = {n: i for i, n in enumerate(PARAMS)}
 CHOICES = {"Aux Mode": ["Stop", "Filter", "Fail"], "Dry": ["None", "Small", "Unity"], "Preset": ["Left", "Live", "Right"],
            "Noise": ["None", "Mild", "Heavy"], "Input Gain": ["Line", "Inst", "High"], "Sweep": ["Bottom", "Top"],
            "Polarity": ["Fwd", "Rev"], "Ramping": ["Stop", "Run"], "Batt": ["9V", "6V", "3V"]}
 BOOLS = ["Aux", "Engage", "Ramp Wow", "Ramp Flutter", "Ramp Sat Gen", "Ramp Fail HP", "Ramp Model LP", "Bounce", "Random",
          "Classic", "Miso", "Spread", "Dry Type", "Drop Byp", "Snag Byp", "Hum Byp", "Exp Active", "Save Left", "Save Right",
-         "Bend"]
+         "Bend", "Noise Gate"]
 
 
 def H(name):
@@ -590,12 +592,17 @@ def draw_hidden(im, active):
         s = rnd.uniform(1.0, 2.6)
         px_, py_ = c2 + 62 + math.cos(a) * 8, K2Y - 30 + math.sin(a) * 8
         d.ellipse([px_ - s, py_ - s, px_ + s, py_ + s], fill=rgba(HID_LINE, 170))
-    # toggle row: INPUT GAIN under the DRY toggle; notes where the AUX and NOISE toggles hide nothing
+    # toggle row: INPUT GAIN under the DRY toggle, NOISE GATE (0.3.0) under the NOISE toggle; a note under AUX
     tracked(d, (c1, TOG_Y - 44), "INPUT GAIN", font(FONT_SEMI, 16), rgba(HID_LINE), track=2)
-    notes = {0: ("AUX STOP:", "ONSET = STOP TIME", "TAP AUX TO LATCH"), 2: ("TRUE: INSTANT", "DSP: SOFT FADE", "NOTHING CLICKS")}
+    tracked(d, (c2, TOG_Y - 44), "NOISE GATE", font(FONT_SEMI, 16), rgba(HID_LINE), track=2)
+    notes = {0: ("AUX STOP:", "ONSET = STOP TIME", "TAP AUX TO LATCH")}
     for col, lines in notes.items():
         for k, t in enumerate(lines):
             tracked(d, (cx_of(HID_X, col), TOG_Y - 26 + k * 18), t, tiny, rgba(HID_LINE, 150 if k else 200), track=1.2)
+    # under the gate's legends: what it does, then the bypass-type note that used to sit here
+    # (same size and style as the AUX note; each line well inside the 204 px column)
+    for k, t in enumerate(("ON: SILENT WHEN IDLE", "TRUE CUTS · DSP FADES")):
+        tracked(d, (c2, TOG_Y + 78 + k * 18), t, tiny, rgba(HID_LINE, 200 if k == 0 else 150), track=1.2)
     # bottom row: ramping and expression switches, the expression knob, and a cassette
     for col, txt in ((0, "RAMPING"), (2, "EXPRESSION")):
         tracked(d, (cx_of(HID_X, col), HID_BTN_Y - 56), txt, tiny, rgba(HID_LINE, 190), track=2)
@@ -779,6 +786,13 @@ def face_widgets():
     for k, t in enumerate(("LINE", "INST", "HIGH")):
         wg.append(dict(kind="legend", param="Input Gain", idx=k, n=3, x=c1 - LEG_W * 3 // 2 + k * LEG_W, y=TOG_Y + 38, w=LEG_W,
                        h=LEG_H, img="lg_ig_%d" % k, text=t, fg=HID_LINE, hi=HID_HI, size=13))
+    # hidden: NOISE GATE (0.3.0) under the NOISE toggle: the same bat toggle, two positions, OFF / ON legends on the
+    # INPUT GAIN legend row, pulled 16 px in so ON stays clear of the panel's right edge
+    c2 = cx_of(HID_X, 2)
+    wg.append(dict(kind="lever", param="Noise Gate", cx=c2, cy=TOG_Y, strip="tog2_lr.png", frames=2))
+    for k, t in enumerate(("OFF", "ON")):
+        wg.append(dict(kind="legend", param="Noise Gate", idx=k, n=2, x=c2 - LEG_W // 2 + (2 * k - 1) * (LEG_W - 16), y=TOG_Y + 38, w=LEG_W,
+                       h=LEG_H, img="lg_ng_%d" % k, text=t, fg=HID_LINE, hi=HID_HI, size=13))
     # hidden bottom row
     wg.append(dict(kind="button", param="Ramping", cx=cx_of(HID_X, 0), cy=HID_BTN_Y, size=86, on="btn_ramp_on.png", off="btn_ramp_off.png"))
     wg.append(dict(kind="button", param="Exp Active", cx=cx_of(HID_X, 2), cy=HID_BTN_Y, size=86, on="btn_exp_on.png", off="btn_exp_off.png"))
@@ -984,7 +998,7 @@ def build_qlinks():
 
     face = [["Wow", "Flutter", "Aux Mode", "Aux"], ["Volume", "Saturate", "Dry", "Preset"], ["Model", "Failure", "Noise", "Engage"]]
     hidden = [["Aux Onset", "Hiss Level", "Ramping"], ["Ramp Speed", "Mech Noise", "Input Gain", "Expression"],
-              ["Bypass Type", "Crinkle", "Exp Active"]]
+              ["Bypass Type", "Crinkle", "Noise Gate", "Exp Active"]]
     dips = [DIP_BANKS[0][1][0:4], DIP_BANKS[0][1][4:8], DIP_BANKS[1][1][0:4], DIP_BANKS[1][1][4:8]]
 
     def qmap_rows(rows):
@@ -1014,7 +1028,7 @@ def build_qlinks():
 DEMO = {"Wow": 38, "Flutter": 28, "Aux Mode": 0, "Aux": 0, "Volume": 64, "Saturate": 50, "Dry": 0, "Preset": 1,
         "Model": 15, "Failure": 20, "Noise": 1, "Engage": 1, "Aux Onset": 40, "Hiss Level": 64, "Ramp Speed": 64,
         "Mech Noise": 50, "Input Gain": 0, "Bypass Type": 32, "Crinkle": 64, "Ramp Model LP": 1, "Bounce": 1, "Random": 1,
-        "Spread": 1, "Ramping": 1, "Expression": 0, "Exp Active": 0, "MIDI Ch": 2}
+        "Spread": 1, "Ramping": 1, "Expression": 0, "Exp Active": 0, "MIDI Ch": 2, "Noise Gate": 1}
 KNOB_RANGE = {"MIDI Ch": (1, 16)}
 DEMO_TEXT = {"Wow": "38", "Flutter": "28", "Volume": "+0.0 dB", "Saturate": "50", "Model": "VHS G1", "Failure": "20",
              "Aux Onset": "520 ms", "Hiss Level": "64", "Ramp Speed": "1.4 s", "Mech Noise": "VCR 22", "Bypass Type": "True",
@@ -1114,6 +1128,7 @@ def main():
     save("knob_mid.png", knob_strip(MIDI_KNOB))
     save("tog3_lcr.png", toggle_strip(TOG, [-1, 0, 1]))
     save("tog3_small.png", toggle_strip(52, [-1, 0, 1]))
+    save("tog2_lr.png", toggle_strip(TOG, [-1, 1]))
     save("stomp_off.png", stomp(FS))
     save("stomp_on.png", stomp(FS, pressed=True))
     save("led_red.png", led_strip(34, [None, RED_LED]))

@@ -45,6 +45,10 @@ GenLoss runs on the MPC Sample as Knob FX.
 | 2 | Saturate | Failure |
 | 3 | Volume | Model |
 
+The MPC Sample shows only these six knobs. The skin and the other parameters are not shown there (Knob FX has no
+screen for plugins). From 0.3.0 the Noise Gate is on by default, so GenLoss is silent on the MPC Sample when no audio
+comes in.
+
 ## Pages and Q-Links
 
 The PEDAL and HIDDEN pages use Q-Link columns. Each column is one bank, read from top to bottom. The DIPS, MIDI and
@@ -65,8 +69,8 @@ BENT pages use Q-Link rows, read from left to right.
 |---|---|---|
 | Aux Onset | Ramp Speed | Bypass Type |
 | Hiss Level | Mech Noise | Crinkle |
-| Ramping | Input Gain | Exp Active |
-| - | Expression | - |
+| Ramping | Input Gain | Noise Gate |
+| - | Expression | Exp Active |
 
 **DIPS**: the 16 dip switches.
 
@@ -128,4 +132,7 @@ MIT ([LICENSE](LICENSE)). All DSP is original. Fonts: Barlow Semi Condensed and 
 
 ## Changes
 
+- **0.3.0** Noise Gate on the HIDDEN page (a new parameter, appended; saved projects open with it
+  on). On: hiss, hum and the crinkle sound play only while audio comes in, then fade out (0.3 s hold, about
+  0.5 s fade). Off: always-on noise, as in 0.2.1. Asked for in issue #1 (noise heard on the MPC Sample when stopped).
 - **0.2.1** First release.
