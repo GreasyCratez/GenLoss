@@ -132,6 +132,7 @@ MIT ([LICENSE](LICENSE)). All DSP is original. Fonts: Barlow Semi Condensed and 
 
 ## Changes
 
+- **0.3.1** (2026-12-12) Picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - **0.3.0** Noise Gate on the HIDDEN page (a new parameter, appended; saved projects open with it
   on). On: hiss, hum and the crinkle sound play only while audio comes in, then fade out (0.3 s hold, about
   0.5 s fade). Off: always-on noise, as in 0.2.1. Asked for in issue #1 (noise heard on the MPC Sample when stopped).
