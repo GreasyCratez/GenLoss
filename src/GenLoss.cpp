@@ -313,7 +313,7 @@ private:
         i.name = "GenLoss";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('N', 't', 'G', 'n');   // == "uid" in plugin.json
-        i.version = 3020;
+        i.version = 4000;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;

@@ -107,3 +107,10 @@ VCR servo and head-switching noise.
 
 * Not verified on hardware: the CPU load on the MPC.
 * With NOISE at MILD (the default), the plugin outputs hiss when the input is silent. Set NOISE to NONE for silence.
+
+## 3D face (0.4.0, 2026-12-22)
+
+Skin only; `skins/Q-Links.json` is byte-identical to 0.3.2's. PEDAL and HIDDEN are one baked page: `tools/face3d.py` holds the
+artwork and the flat positions, `tools/stomp3d/` is the family kit (its README has the loop), `tools/chassis/` the checked-in
+results. Re-bake with `python tools/stomp3d/bake.py` (Blender 5.1); `build_all.py` never needs Blender. The wordmark spans all
+three strips, so the outer Q-Link frames pass between its letters; each letter is registered with the gate on its own.

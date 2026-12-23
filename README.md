@@ -109,6 +109,7 @@ From [tested.json](tested.json):
 |---|---|---|---|
 | 0.2.1 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
 | 0.3.2 | MPC Key 61 | 3.11.0.12 | 2026-12-20 |
+| 0.4.0 | MPC Key 61 | 3.11.0.12 | 2026-12-22 |
 
 The Key 61 ran this same build under the version number 0.3.1, before the bump to 0.3.2 (0.3.2 changes only the BENT page's logo).
 Not tested on a 64-bit MPC or on the MPC Sample.
@@ -134,6 +135,7 @@ MIT ([LICENSE](LICENSE)). All DSP is original. Fonts: Barlow Semi Condensed and 
 
 ## Changes
 
+- **0.4.0** (2026-12-22) The PEDAL and HIDDEN pages in 3D: the tape machine and its hidden-options panel on a wooden desk, bigger print, glass value windows. Sound, parameters, Q-Links unchanged.
 - **0.3.2** (2026-12-20) BENT page: the Greasy.wtf mark replaces the old crate logo. Sound, parameters, Q-Links unchanged.
 - **0.3.1** (2026-12-12) Picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - **0.3.0** Noise Gate on the HIDDEN page (a new parameter, appended; saved projects open with it
